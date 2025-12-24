@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国治疗进食障碍最好的104家医院</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #4A5A6A 0%, #5A6A7A 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(74, 90, 106, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .data-source {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .data-source-label {
+            font-size: 14px;
+            color: #5a6a7a;
+            margin-bottom: 5px;
+        }
+        
+        .data-source-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4A5A6A;
+        }
+        
+        .map-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+        
+        #map {
+            width: 100%;
+            height: 600px;
+        }
+        
+        .province-detail {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            display: none;
+        }
+        
+        .province-detail.active {
+            display: block;
+        }
+        
+        .province-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e8ecef;
+        }
+        
+        .province-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #4A5A6A;
+        }
+        
+        .hospital-count {
+            background: #4A5A6A;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .hospital-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 15px;
+        }
+        
+        .hospital-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 18px;
+            border-left: 4px solid #4A5A6A;
+            transition: all 0.3s ease;
+        }
+        
+        .hospital-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hospital-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .hospital-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+            color: #5a6a7a;
+        }
+        
+        .hospital-info span {
+            background: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #e0e4e8;
+        }
+        
+        .legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #5a6a7a;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .close-detail {
+            background: #4A5A6A;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .close-detail:hover {
+            background: #3A4A5A;
+        }
+        
+        .no-hospital {
+            text-align: center;
+            padding: 40px;
+            color: #8899a6;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            #map {
+                height: 400px;
+            }
+            
+            .hospital-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .province-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>中国治疗进食障碍最好的104家医院</h1>
+            <p>点击省份查看详细医院信息</p>
+        </div>
+        
+        <div class="data-source">
+            <div class="data-source-label">数据来源</div>
+            <div class="data-source-name">好大夫在线平台</div>
+        </div>
+        
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f0f2f5;"></div>
+                    <span>无数据</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #d4dce3;"></div>
+                    <span>1-2家</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #9aacbd;"></div>
+                    <span>3-5家</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #6a7d8e;"></div>
+                    <span>6-10家</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #4A5A6A;"></div>
+                    <span>10家以上</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="province-detail" id="provinceDetail">
+            <div class="province-header">
+                <div class="province-title" id="provinceTitle"></div>
+                <div class="hospital-count" id="hospitalCount"></div>
+            </div>
+            <div class="hospital-list" id="hospitalList"></div>
+            <div style="text-align: center;">
+                <button class="close-detail" onclick="closeDetail()">返回地图</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 地图数据（使用标准省份名称）
+        const mapData = [
+            {name: '北京市', value: 19},
+            {name: '浙江省', value: 14},
+            {name: '上海市', value: 9},
+            {name: '江苏省', value: 8},
+            {name: '广东省', value: 8},
+            {name: '山东省', value: 7},
+            {name: '河南省', value: 5},
+            {name: '山西省', value: 5},
+            {name: '陕西省', value: 5},
+            {name: '河北省', value: 4},
+            {name: '黑龙江省', value: 3},
+            {name: '湖南省', value: 3},
+            {name: '四川省', value: 2},
+            {name: '福建省', value: 2},
+            {name: '湖北省', value: 2},
+            {name: '安徽省', value: 2},
+            {name: '天津市', value: 2},
+            {name: '吉林省', value: 1},
+            {name: '云南省', value: 1},
+            {name: '江西省', value: 1},
+            {name: '辽宁省', value: 1}
+        ];
+
+        // 医院详细数据（按标准省份名称分组）
+        const hospitalsData = {
+            "北京市": [
+                {name: "北京大学第六医院", city: "北京", level: "三级甲等", type: "精神病医院"},
+                {name: "中日友好医院", city: "北京", level: "三级甲等", type: "综合医院"},
+                {name: "北京福润康健医疗科技有限公司花园路诊所", city: "北京", level: "民营医院", type: "诊所"},
+                {name: "北京合嘉诊所", city: "北京", level: "民营医院", type: "诊所"},
+                {name: "中国医学科学院北京协和医院", city: "北京", level: "三级甲等", type: "综合医院"},
+                {name: "北京市海淀医院", city: "北京", level: "三级医院", type: "综合医院"},
+                {name: "北京怡德医院", city: "北京", level: "民营医院", type: "综合医院"},
+                {name: "首都医科大学附属北京安定医院", city: "北京", level: "三级甲等", type: "精神病医院"},
+                {name: "清华大学玉泉医院", city: "北京", level: "三级甲等", type: "综合医院"},
+                {name: "中国人民解放军总医院第一医学中心", city: "北京", level: "三级甲等", type: "综合医院"},
+                {name: "北京三康诊所", city: "北京", level: "民营医院", type: "诊所"},
+                {name: "北京大学第一医院", city: "北京", level: "三级甲等", type: "综合医院"},
+                {name: "首都医科大学附属北京儿童医院", city: "北京", level: "三级甲等", type: "儿童医院"},
+                {name: "首都医科大学附属北京天坛医院", city: "北京", level: "三级甲等", type: "综合医院"},
+                {name: "中国中医科学院西苑医院", city: "北京", level: "三级甲等", type: "中医医院"},
+                {name: "北京市密云区医院", city: "北京", level: "二级医院", type: "综合医院"},
+                {name: "北京黄枢中医医院", city: "北京", level: "民营医院", type: "综合医院"},
+                {name: "北京当代医院", city: "北京", level: "民营医院", type: "综合医院"},
+                {name: "北京嘉禾妇儿医院", city: "北京", level: "民营医院", type: "妇产医院"}
+            ],
+            "浙江省": [
+                {name: "浙江大学医学院附属邵逸夫医院", city: "杭州", level: "三级甲等", type: "综合医院"},
+                {name: "杭州市第七人民医院", city: "杭州", level: "三级甲等", type: "精神病医院"},
+                {name: "浙江大学医学院附属第一医院", city: "杭州", level: "三级甲等", type: "综合医院"},
+                {name: "浙江省立同德医院", city: "杭州", level: "三级甲等", type: "中医医院"},
+                {name: "浙江大学医学院附属第二医院", city: "杭州", level: "三级甲等", type: "综合医院"},
+                {name: "杭州市第一人民医院", city: "杭州", level: "三级甲等", type: "综合医院"},
+                {name: "嘉兴市中医医院", city: "嘉兴", level: "三级甲等", type: "中医医院"},
+                {name: "衢州市人民医院", city: "衢州", level: "三级甲等", type: "综合医院"},
+                {name: "浙江中医药大学附属温州中医院", city: "温州", level: "三级甲等", type: "中医医院"},
+                {name: "宁波大学附属康宁医院", city: "宁波", level: "三级甲等", type: "精神病医院"},
+                {name: "杭州市第一人民医院城北院区", city: "杭州", level: "三级医院", type: "综合医院"},
+                {name: "杭州思力普诊所", city: "杭州", level: "民营医院", type: "诊所"},
+                {name: "磐安县中医院", city: "金华", level: "公立医院", type: "中医医院"},
+                {name: "杭州市康复医院", city: "杭州", level: "公立医院", type: "康复医院"}
+            ],
+            "上海市": [
+                {name: "上海市精神卫生中心", city: "上海", level: "三级甲等", type: "精神病医院"},
+                {name: "上海国际医学中心", city: "上海", level: "民营医院", type: "综合医院"},
+                {name: "上海交通大学医学院附属瑞金医院", city: "上海", level: "三级甲等", type: "综合医院"},
+                {name: "上海思睿明精神心理诊所", city: "上海", level: "民营医院", type: "诊所"},
+                {name: "上海市第十人民医院", city: "上海", level: "三级甲等", type: "综合医院"},
+                {name: "海军军医大学第二附属医院", city: "上海", level: "三级甲等", type: "综合医院"},
+                {name: "上海中医药大学附属岳阳中西医结合医院", city: "上海", level: "三级甲等", type: "中西医结合医院"},
+                {name: "上海市东方医院", city: "上海", level: "三级甲等", type: "综合医院"},
+                {name: "上海交通大学医学院附属仁济医院（南院）", city: "上海", level: "三级甲等", type: "综合医院"}
+            ],
+            "江苏省": [
+                {name: "南京脑科医院", city: "南京", level: "三级甲等", type: "精神病医院"},
+                {name: "苏州市广济医院", city: "苏州", level: "三级甲等", type: "精神病医院"},
+                {name: "南京市儿童医院", city: "南京", level: "三级甲等", type: "儿童医院"},
+                {name: "常州市第一人民医院", city: "常州", level: "三级甲等", type: "综合医院"},
+                {name: "徐州市儿童医院", city: "徐州", level: "三级甲等", type: "儿童医院"},
+                {name: "联勤保障部队第九〇四医院（无锡院区）", city: "无锡", level: "三级甲等", type: "综合医院"},
+                {name: "联勤保障部队第九〇四医院（常州院区）", city: "常州", level: "三级甲等", type: "综合医院"},
+                {name: "太仓市第三人民医院", city: "苏州", level: "公立医院", type: "精神病医院"}
+            ],
+            "广东省": [
+                {name: "广州医科大学附属脑科医院", city: "广州", level: "三级甲等", type: "精神病医院"},
+                {name: "南方医科大学珠江医院", city: "广州", level: "三级甲等", type: "综合医院"},
+                {name: "广东省人民医院", city: "广州", level: "三级甲等", type: "综合医院"},
+                {name: "南方医科大学南方医院", city: "广州", level: "三级甲等", type: "综合医院"},
+                {name: "中山大学附属第三医院", city: "广州", level: "三级甲等", type: "综合医院"},
+                {name: "北京大学深圳医院", city: "深圳", level: "三级甲等", type: "综合医院"},
+                {name: "南方医科大学南方医院江高院区", city: "广州", level: "三级甲等", type: "综合医院"},
+                {name: "深圳市康宁医院", city: "深圳", level: "三级甲等", type: "精神病医院"}
+            ],
+            "山东省": [
+                {name: "潍坊市人民医院", city: "潍坊", level: "三级甲等", type: "综合医院"},
+                {name: "山东省立医院", city: "济南", level: "三级甲等", type: "综合医院"},
+                {name: "临沂市人民医院", city: "临沂", level: "三级甲等", type: "综合医院"},
+                {name: "临沂市第四人民医院", city: "临沂", level: "三级甲等", type: "精神病医院"},
+                {name: "山东省精神卫生中心", city: "济南", level: "三级甲等", type: "精神病医院"},
+                {name: "东阿县妇幼保健院", city: "聊城", level: "二级医院", type: "妇幼保健院"},
+                {name: "济南市精神卫生中心", city: "济南", level: "三级医院", type: "精神病医院"}
+            ],
+            "河南省": [
+                {name: "郑州大学第一附属医院", city: "郑州", level: "三级甲等", type: "综合医院"},
+                {name: "郑州大学第一附属医院郑东院区", city: "郑州", level: "三级甲等", type: "综合医院"},
+                {name: "郑州大学第一附属医院南院区", city: "郑州", level: "三级甲等", type: "综合医院"},
+                {name: "河南省人民医院", city: "郑州", level: "三级甲等", type: "综合医院"},
+                {name: "河南科技大学第一附属医院", city: "洛阳", level: "三级甲等", type: "综合医院"}
+            ],
+            "山西省": [
+                {name: "山西医科大学第一医院", city: "太原", level: "三级甲等", type: "综合医院"},
+                {name: "山西白求恩医院", city: "太原", level: "三级甲等", type: "综合医院"},
+                {name: "山西省精神卫生中心", city: "太原", level: "三级甲等", type: "精神病医院"},
+                {name: "山西医科大学第二医院", city: "太原", level: "三级甲等", type: "综合医院"},
+                {name: "大同市第六人民医院", city: "大同", level: "二级医院", type: "精神病医院"}
+            ],
+            "陕西省": [
+                {name: "西安交通大学第一附属医院", city: "西安", level: "三级甲等", type: "综合医院"},
+                {name: "空军军医大学唐都医院", city: "西安", level: "三级甲等", type: "综合医院"},
+                {name: "宝鸡市人民医院", city: "宝鸡", level: "三级甲等", type: "综合医院"},
+                {name: "西安交通大学第一附属医院（东院区）", city: "西安", level: "三级甲等", type: "综合医院"},
+                {name: "西京医院", city: "西安", level: "三级甲等", type: "综合医院"}
+            ],
+            "河北省": [
+                {name: "河北北方学院附属第一医院", city: "张家口", level: "三级甲等", type: "综合医院"},
+                {name: "河北省儿童医院", city: "石家庄", level: "三级甲等", type: "儿童医院"},
+                {name: "河北医科大学第二医院", city: "石家庄", level: "三级甲等", type: "综合医院"},
+                {name: "廊坊市人民医院", city: "廊坊", level: "三级甲等", type: "综合医院"}
+            ],
+            "黑龙江省": [
+                {name: "黑龙江省第三医院", city: "黑河", level: "三级甲等", type: "精神病医院"},
+                {name: "哈尔滨医科大学附属第一医院", city: "哈尔滨", level: "三级甲等", type: "综合医院"},
+                {name: "哈尔滨医科大学附属第四医院", city: "哈尔滨", level: "三级甲等", type: "综合医院"}
+            ],
+            "湖南省": [
+                {name: "湖南省第二人民医院", city: "长沙", level: "三级甲等", type: "综合医院"},
+                {name: "湖南省儿童医院", city: "长沙", level: "三级甲等", type: "儿童医院"},
+                {name: "中南大学湘雅二医院", city: "长沙", level: "三级甲等", type: "综合医院"}
+            ],
+            "四川省": [
+                {name: "四川大学华西医院", city: "成都", level: "三级甲等", type: "综合医院"},
+                {name: "四川省八一康复中心", city: "成都", level: "三级甲等", type: "康复医院"}
+            ],
+            "福建省": [
+                {name: "福州市第二总医院神经精神病防治院", city: "福州", level: "三级甲等", type: "精神病医院"},
+                {name: "三明市第二医院", city: "三明", level: "三级医院", type: "综合医院"}
+            ],
+            "湖北省": [
+                {name: "武汉市精神卫生中心", city: "武汉", level: "三级甲等", type: "精神病医院"},
+                {name: "湖北省妇幼保健院", city: "武汉", level: "三级甲等", type: "妇幼保健院"}
+            ],
+            "安徽省": [
+                {name: "六安市中医院", city: "六安", level: "三级甲等", type: "中医医院"},
+                {name: "安徽医科大学第一附属医院", city: "合肥", level: "三级甲等", type: "综合医院"}
+            ],
+            "天津市": [
+                {name: "天津医科大学总医院", city: "天津", level: "三级甲等", type: "综合医院"},
+                {name: "天津医科大学总医院空港医院", city: "天津", level: "三级甲等", type: "综合医院"}
+            ],
+            "吉林省": [
+                {name: "长春市第六医院", city: "长春", level: "三级医院", type: "精神病医院"}
+            ],
+            "云南省": [
+                {name: "云南大学附属医院", city: "昆明", level: "三级甲等", type: "综合医院"}
+            ],
+            "江西省": [
+                {name: "南昌大学第二附属医院", city: "南昌", level: "三级甲等", type: "综合医院"}
+            ],
+            "辽宁省": [
+                {name: "中国医科大学附属盛京医院", city: "沈阳", level: "三级甲等", type: "综合医院"}
+            ]
+        };
+
+        // 初始化地图
+        const chart = echarts.init(document.getElementById('map'));
+        
+        // 加载中国地图
+        fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
+            .then(response => response.json())
+            .then(china => {
+                echarts.registerMap('china', china);
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: function(params) {
+                            if (params.data) {
+                                return `${params.name}<br/>医院数量: ${params.value}家`;
+                            } else {
+                                return `${params.name}<br/>暂无数据`;
+                            }
+                        }
+                    },
+                    visualMap: {
+                        min: 0,
+                        max: 20,
+                        left: 'left',
+                        top: 'bottom',
+                        text: ['高', '低'],
+                        textStyle: {
+                            color: '#5a6a7a'
+                        },
+                        calculable: true,
+                        inRange: {
+                            color: ['#f0f2f5', '#d4dce3', '#9aacbd', '#6a7d8e', '#4A5A6A']
+                        },
+                        itemWidth: 20,
+                        itemHeight: 12
+                    },
+                    series: [{
+                        name: '医院数量',
+                        type: 'map',
+                        map: 'china',
+                        roam: true,
+                        emphasis: {
+                            label: {
+                                show: true,
+                                color: '#fff'
+                            },
+                            itemStyle: {
+                                areaColor: '#3A4A5A'
+                            }
+                        },
+                        data: mapData,
+                        itemStyle: {
+                            borderColor: '#fff',
+                            borderWidth: 1
+                        }
+                    }]
+                };
+                
+                chart.setOption(option);
+                
+                // 点击事件
+                chart.on('click', function(params) {
+                    if (params.data && params.data.value > 0) {
+                        showProvinceDetail(params.name, params.data.value);
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('加载地图数据失败:', error);
+                document.getElementById('map').innerHTML = '<div style="text-align: center; padding: 50px; color: #8899a6;">地图加载失败，请检查网络连接</div>';
+            });
+
+        // 显示省份详情
+        function showProvinceDetail(provinceName, count) {
+            const hospitals = hospitalsData[provinceName] || [];
+            
+            document.getElementById('provinceTitle').textContent = provinceName;
+            document.getElementById('hospitalCount').textContent = `共${count}家医院`;
+            
+            const hospitalList = document.getElementById('hospitalList');
+            hospitalList.innerHTML = '';
+            
+            if (hospitals.length === 0) {
+                hospitalList.innerHTML = '<div class="no-hospital">该省份暂无医院数据</div>';
+            } else {
+                hospitals.forEach(hospital => {
+                    const card = document.createElement('div');
+                    card.className = 'hospital-card';
+                    card.innerHTML = `
+                        <div class="hospital-name">${hospital.name}</div>
+                        <div class="hospital-info">
+                            <span>${hospital.city}</span>
+                            <span>${hospital.level}</span>
+                            <span>${hospital.type}</span>
+                        </div>
+                    `;
+                    hospitalList.appendChild(card);
+                });
+            }
+            
+            document.getElementById('provinceDetail').classList.add('active');
+            document.querySelector('.map-container').style.display = 'none';
+            document.querySelector('.legend').style.display = 'none';
+        }
+
+        // 关闭详情
+        function closeDetail() {
+            document.getElementById('provinceDetail').classList.remove('active');
+            document.querySelector('.map-container').style.display = 'block';
+            document.querySelector('.legend').style.display = 'flex';
+        }
+
+        // 响应式
+        window.addEventListener('resize', function() {
+            chart.resize();
+        });
+    </script>
+</body>
+</html>
